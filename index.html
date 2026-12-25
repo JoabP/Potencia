@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Potencia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container flex flex-col flex-center page-login">
+    <div class="login-wrapper card flex flex-col gap-20 flex-1 max-w-md w-full">
+      <div class="brand flex flex-col items-center gap-8">
+        <div class="logo">🕊️</div>
+        <div>
+          <h1>Igreja</h1>
+          <p style="color:var(--text-muted);font-size:0.9rem;">Sistema de Pontuação — <strong>POTENCIA</strong></p>
+        </div>
+      </div>
+
+      <form id="formLogin" class="flex flex-col gap-12">
+        <div class="field">
+          <label>Nome do Voluntário</label>
+          <input type="text" id="inputNome" placeholder="Digite seu nome" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar no Sistema</button>
+      </form>
+
+      <div class="login-footer flex flex-col items-center gap-12">
+        <p style="font-size:0.85rem;color:var(--text-muted);text-align:center;">
+          Acesso restrito a voluntários cadastrados
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

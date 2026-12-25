@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crianças - Potencia</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container flex flex-col page">
+    <header class="app-header flex flex-between items-center">
+      <button class="btn-back" onclick="location.href='menu.html'">← Voltar</button>
+      <div class="user-badge flex items-center gap-8">
+        <span class="avatar"></span>
+        <div class="user-info">
+          <div style="font-weight:700;color:var(--text);font-size:0.95rem;" id="userNome">Voluntário</div>
+          <div style="font-size:0.75rem;color:var(--text-muted);" id="userNivel">Nível: —</div>
+        </div>
+        <button class="btn btn-outline btn-small" onclick="logout()">Sair</button>
+      </div>
+    </header>
+
+    <div class="page-title">
+      <h2 id="grupoTitulo">Criança 1-5</h2>
+      <p id="grupoSub" style="color:var(--text-muted);font-size:0.9rem;">Sistema Potencia</p>
+    </div>
+
+    <div class="toolbar flex gap-8 items-end">
+      <button class="btn btn-primary flex-1" id="btnAddChild">+ Adicionar Criança</button>
+      <button class="btn btn-outline" onclick="location.href='menu.html'">Voltar</button>
+    </div>
+
+    <div class="table-wrap">
+      <table id="tabelaCriancas">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Idade</th>
+            <th class="num-col">Manhã</th>
+            <th class="num-col">Noite</th>
+            <th class="num-col total-col">Total</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyCriancas"></tbody>
+      </table>
+    </div>
+
+    <p class="hint">Domingo: Manhã e Noite. Toque em Adicionar ou Retirar para alterar as potências.</p>
+  </div>
+
+  <!-- Modal: Adicionar Criança -->
+  <div class="modal" id="modalAddChild">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Nova Criança</h2>
+        <button class="close-btn" onclick="fecharModal('modalAddChild')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label>Nome</label>
+          <input type="text" id="inputNome" placeholder="Nome da criança" maxlength="60">
+        </div>
+        <div class="field">
+          <label>Idade</label>
+          <select id="inputIdade"></select>
+        </div>
+      </div>
+      <div class="modal-footer flex gap-10">
+        <button class="btn btn-outline flex-1" onclick="fecharModal('modalAddChild')">Cancelar</button>
+        <button class="btn btn-primary flex-1" onclick="salvarCrianca()">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Adicionar / Retirar Potências -->
+  <div class="modal" id="modalPontos">
+    <div class="modal-content" style="max-width: 520px;">
+      <div class="modal-header">
+        <h2 id="modalPontosTitulo">Adicionar Potências</h2>
+        <button class="close-btn" onclick="fecharModal('modalPontos')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="child-info">
+          <strong>Criança:</strong> <span id="modalPontosNome"></span>
+        </div>
+
+        <div class="date-time">
+          <strong>📅 Domingo</strong> <span id="dataHoraAtual"></span>
+        </div>
+
+        <label class="field-label">Turno</label>
+        <div class="turno-group">
+          <label class="chip"><input type="radio" name="turno" value="manha" checked> <span>Manhã</span></label>
+          <label class="chip"><input type="radio" name="turno" value="noite"> <span>Noite</span></label>
+        </div>
+
+        <label class="field-label">Atividades</label>
+        <div class="activities">
+          <label class="chip"><input type="checkbox" value="2"> <span>Presença +2</span></label>
+          <label class="chip"><input type="checkbox" value="2"> <span>Bíblia +2</span></label>
+          <label class="chip"><input type="checkbox" value="2"> <span>Versículos +2</span></label>
+          <label class="chip"><input type="checkbox" value="8"> <span>Atividades +8</span></label>
+          <label class="chip"><input type="checkbox" value="10"> <span>Convidados +10</span></label>
+        </div>
+
+        <p class="valor-total" id="modalPontosValor">
+          Valor: <span id="valorPontos">0</span> potencias
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" onclick="fecharModal('modalPontos')">Cancelar</button>
+        <button class="btn btn-primary btn-block" id="btnAplicarPontos" onclick="aplicarPontos()">Aplicar</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
