@@ -4,7 +4,7 @@
    100% Flexbox | Mobile First
    ========================= */
 
-const API_BASE = ''; // mesmo domínio (roda junto com o frontend)
+const API_BASE = 'https://potencia.onrender.com'; // mesmo domínio (roda junto com o frontend)
 
 const GRUPOS = {
   'crianca-1-5': 'Criança 1-5',
