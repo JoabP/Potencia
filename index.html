@@ -1,38 +1,2038 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login - Potencia</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#4f46e5">
+    <title>Igreja - Sistema de Potencia</title>
+    <style>
+        /* ========== VARIÁVEIS E TEMA ========== */
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+            --dark: #0f172a;
+            --darker: #020617;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-light: #94a3b8;
+            --border: rgba(99, 102, 241, 0.15);
+            --radius: 16px;
+            --radius-lg: 24px;
+            --shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.25);
+            --shadow-lg: 0 30px 60px -15px rgba(0, 0, 0, 0.35);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --transition-fast: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="light"] {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-hover: #f8fafc;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --card-bg: #ffffff;
+            --overlay-bg: rgba(15, 23, 42, 0.6);
+        }
+
+        [data-theme="dark"] {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --surface-hover: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --card-bg: #1e293b;
+            --overlay-bg: rgba(15, 23, 42, 0.8);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        /* ========== CONTAINER PRINCIPAL - FLEX BOX ========== */
+        .app-container {
+            width: 100%;
+            max-width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            padding: 0 10px;
+        }
+
+        /* ========== TELAS - FLEX BOX ========== */
+        .tela {
+            display: none !important;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .tela.ativa {
+            display: flex !important;
+            flex-direction: column;
+        }
+
+        /* ========== HEADER FIXO ========== */
+        .app-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+        }
+
+        .app-header h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            background: var(--surface-hover);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+        }
+
+        /* ========== TELA DE LOGIN ========== */
+        .login-screen {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: radial-gradient(circle at top left, var(--primary-light) 0%, transparent 40%),
+                        radial-gradient(circle at bottom right, var(--secondary) 0%, transparent 40%);
+            position: relative;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 340px;
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .login-card h2 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .login-card p {
+            color: var(--text-secondary);
+            margin-bottom: 28px;
+            font-size: 0.95rem;
+        }
+
+        /* ========== TELA DE SENHA ========== */
+        .password-screen {
+            flex: 1;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: var(--bg);
+        }
+
+        /* ========== FORMULÁRIOS ========== */
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+            flex-shrink: 0;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition-fast);
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* ========== BOTÕES ========== */
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.3);
+            flex-shrink: 0;
+        }
+
+        .btn-primary:active {
+            transform: scale(0.97);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ========== BOTÕES INICIAIS ========== */
+        .main-buttons {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow-y: auto;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 20px 24px;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.15);
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .btn-main:active {
+            transform: scale(0.96);
+        }
+
+        .btn-main:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-grupo-1-5 { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .btn-grupo-6-9 { background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-grupo-10-12 { background: linear-gradient(135deg, #f59e0b, #d97706); }
+        .btn-admin { background: linear-gradient(135deg, #8b5cf6, #7c3aed); }
+
+        .btn-icon {
+            font-size: 1.5rem;
+        }
+
+        /* ========== CABEÇALHO TELA INTERNA ========== */
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .screen-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .btn-back {
+            padding: 10px;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-back:active {
+            background: var(--surface);
+        }
+
+        /* ========== ADICIONAR CRIANÇA ========== */
+        .btn-add-crianca {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.4);
+            z-index: 100;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .btn-add-crianca:active {
+            transform: scale(0.9);
+        }
+
+        /* ========== TABELA ========== */
+        .table-container {
+            flex: 1;
+            overflow-x: auto;
+            padding: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 12px;
+        }
+
+        td {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            padding: 16px 12px;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        tr td:first-child {
+            border-top-left-radius: 12px;
+            border-bottom-left-radius: 12px;
+        }
+
+        tr td:last-child {
+            border-top-right-radius: 12px;
+            border-bottom-right-radius: 12px;
+        }
+
+        .total-potencias {
+            font-weight: 700;
+            color: var(--warning);
+            font-size: 1.1rem;
+        }
+
+        .acoes {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-acao {
+            padding: 8px 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .btn-adicionar-pts {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .btn-adicionar-pts:hover {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-retirar-pts {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-retirar-pts:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-secundario {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-secundario:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-perigo {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-perigo:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-desabilitado {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .empty-state h3 {
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        /* ========== POPUPS / OVERLAYS ========== */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--overlay-bg);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .overlay.ativo {
+            display: flex !important;
+        }
+
+        .popup {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            max-width: 400px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            animation: popupIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            flex-shrink: 0;
+        }
+
+        @keyframes popupIn {
+            from { opacity: 0; transform: scale(0.9) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .popup h3 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .popup-subtitle {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+        }
+
+        .popup .fechar {
+            position: absolute;
+            top: 16px;
+            right: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: var(--transition-fast);
+        }
+
+        .popup .fechar:hover {
+            color: var(--text-primary);
+        }
+
+        .botoes-popup {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            flex-shrink: 0;
+        }
+
+        .btn-salvar-popup {
+            flex: 1;
+            padding: 14px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        .btn-salvar-popup:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .btn-cancelar-popup {
+            flex: 1;
+            padding: 14px;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+        }
+
+        /* ========== PERÍODO ========== */
+        .periodo-seletor {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 16px;
+            background: var(--surface-hover);
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .periodo-opcao {
+            flex: 1;
+            padding: 14px;
+            text-align: center;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition-fast);
+            border: 2px solid transparent;
+            color: var(--text-secondary);
+        }
+
+        .periodo-opcao.ativo {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        .periodo-opcao:not(.ativo):hover {
+            color: var(--text-primary);
+            background: var(--surface);
+        }
+
+        /* ========== ITENS PONTUAÇÃO ========== */
+        .item-pontuacao {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .item-nome {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .item-valor {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .item-controle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-sim-nao {
+            padding: 10px 16px;
+            background: var(--surface-hover);
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .btn-sim-nao.sim {
+            background: var(--success);
+            border-color: var(--success);
+            color: #fff;
+        }
+
+        .btn-sim-nao.nao {
+            background: var(--surface-hover);
+            border-color: var(--border);
+            color: var(--text-muted);
+        }
+
+        .btn-sim-nao:hover:not(.sim) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .item-total {
+            font-weight: 700;
+            color: var(--warning);
+            min-width: 48px;
+            text-align: right;
+        }
+
+        /* ========== TOTAL OPERAÇÃO ========== */
+        .total-operacao-box {
+            margin-top: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1));
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .total-operacao-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .total-operacao-row span:first-child {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* ========== ADMIN ========== */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+            padding: 16px 20px 20px;
+            flex-shrink: 0;
+        }
+
+        .card-admin {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            padding: 20px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+            flex-shrink: 0;
+        }
+
+        .card-admin h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.95rem;
+        }
+
+        .stat-row:last-child {
+            border-bottom: none;
+        }
+
+        .stat-valor {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .btn-admin-action {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 10px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-exportar {
+            background: var(--surface-hover);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-exportar:hover {
+            background: var(--info);
+            color: #fff;
+        }
+
+        .btn-limpar {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .btn-limpar:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .btn-config {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: #fff;
+        }
+
+        .btn-config:hover {
+            opacity: 0.9;
+        }
+
+        /* ========== RELATÓRIO POR GRUPO ========== */
+        .grupo-relatorio {
+            margin-bottom: 24px;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .grupo-relatorio h4 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tabela-relatorio {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .tabela-relatorio th {
+            text-align: left;
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 12px;
+        }
+
+        .tabela-relatorio td {
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            padding: 14px 12px;
+            background: var(--surface-hover);
+            border-radius: 10px;
+        }
+
+        .tabela-relatorio td.total-potencias {
+            font-weight: 700;
+            color: var(--warning);
+        }
+
+        /* ========== GERENCIAR USUÁRIOS ========== */
+        .usuario-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: var(--surface-hover);
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+
+        .usuario-nome {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .usuario-perfil {
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            text-transform: uppercase;
+        }
+
+        .perfil-super { background: #fbbf24; color: #0f172a; }
+        .perfil-admin { background: #8b5cf6; color: #fff; }
+        .perfil-monitor { background: #3b82f6; color: #fff; }
+
+        /* ========== CONFIG ITENS ========== */
+        .config-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            flex-shrink: 0;
+        }
+
+        .btn-config-add {
+            flex: 1;
+            padding: 14px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 2px solid var(--success);
+            border-radius: 12px;
+            color: var(--success);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-config-add:hover {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-config-remove {
+            flex: 1;
+            padding: 14px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 2px solid var(--danger);
+            border-radius: 12px;
+            color: var(--danger);
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .btn-config-remove:hover {
+            background: var(--danger);
+            color: #fff;
+        }
+
+        .item-config-lista {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--surface);
+            border-radius: 12px;
+            margin-bottom: 10px;
+            border: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .item-config-nome {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .item-config-valor {
+            font-weight: 700;
+            color: var(--warning);
+        }
+
+        .item-config-acoes {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-config-editar {
+            padding: 6px 12px;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .btn-config-excluir {
+            padding: 6px 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
+            color: var(--danger);
+            font-size: 0.8rem;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .novo-item-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-shrink: 0;
+        }
+
+        .novo-item-group input {
+            flex: 1;
+            padding: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+        }
+
+        /* ========== TOAST ========== */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--dark);
+            color: #fff;
+            padding: 14px 24px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            z-index: 2000;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            border: 1px solid rgba(255,255,255,0.1);
+            flex-shrink: 0;
+        }
+
+        .toast.mostrar {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.erro { background: var(--danger); }
+        .toast.aviso { background: var(--warning); color: #000; }
+
+        /* ========== NAVEGAÇÃO INFERIOR MOBILE ========== */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 70px;
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            z-index: 200;
+            padding: 0 10px;
+            flex-shrink: 0;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: var(--transition-fast);
+            border-radius: 10px;
+            flex-shrink: 0;
+        }
+
+        .nav-item.ativo {
+            color: var(--primary);
+            background: rgba(99, 102, 241, 0.1);
+        }
+
+        /* ========== TOGGLE TEMA ========== */
+        .theme-toggle {
+            padding: 10px;
+            background: var(--surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition-fast);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .theme-toggle:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+        }
+
+        /* ========== UTILITÁRIOS ========== */
+        .nao-autorizado {
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--gray-light); border-radius: 3px; }
+
+        /* ========== RESPONSIVO ========== */
+        /* Telas pequenas - Celulares (até 640px) */
+        @media (max-width: 640px) {
+            .app-container {
+                padding: 0 10px;
+            }
+            .login-card, .popup {
+                padding: 24px;
+                margin: 0;
+            }
+            .login-card h2, .popup h3 {
+                font-size: 1.4rem;
+            }
+            .btn-main {
+                padding: 18px 20px;
+                font-size: 0.95rem;
+            }
+            .table-container {
+                padding: 12px;
+            }
+            td, th {
+                padding: 12px 8px;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Telas médias - Tablets (641px a 1024px) */
+        @media (min-width: 641px) and (max-width: 1024px) {
+            .app-container {
+                padding: 0 20px;
+                max-width: 700px;
+                margin: 0 auto;
+            }
+            .login-card, .popup {
+                padding: 32px;
+                max-width: 450px;
+                margin: 0 auto;
+            }
+            .btn-main {
+                padding: 22px 24px;
+                font-size: 1rem;
+            }
+        }
+
+        /* Telas grandes - Computadores (1025px acima) */
+        @media (min-width: 1025px) {
+            .app-container {
+                padding: 0 40px;
+                max-width: 900px;
+                margin: 0 auto;
+            }
+            .login-card, .popup {
+                padding: 40px;
+                max-width: 500px;
+                margin: 0 auto;
+            }
+            .btn-main {
+                padding: 24px 28px;
+                font-size: 1.1rem;
+            }
+            .table-container {
+                padding: 24px;
+            }
+        }
+
+        /* Ajustes específicos para telas muito pequenas */
+        @media (max-width: 380px) {
+            .app-container {
+                padding: 0 6px;
+            }
+            .login-card, .popup {
+                padding: 20px 16px;
+            }
+            .btn-main {
+                padding: 16px 18px;
+                font-size: 0.9rem;
+            }
+            .botoes-popup {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="app-container flex flex-col flex-center page-login">
-    <div class="login-wrapper card flex flex-col gap-20 flex-1 max-w-md w-full">
-      <div class="brand flex flex-col items-center gap-8">
-        <div class="logo">🕊️</div>
-        <div>
-          <h1>Igreja</h1>
-          <p style="color:var(--text-muted);font-size:0.9rem;">Sistema de Pontuação — <strong>POTENCIA</strong></p>
-        </div>
-      </div>
 
-      <form id="formLogin" class="flex flex-col gap-12">
-        <div class="field">
-          <label>Nome do Voluntário</label>
-          <input type="text" id="inputNome" placeholder="Digite seu nome" required autocomplete="off">
+<div class="app-container">
+    <!-- HEADER FIXO -->
+    <header id="header-app" class="app-header" style="display:none;">
+        <h1>✨ Sistema de Potencia</h1>
+        <div class="header-right">
+            <button class="theme-toggle" onclick="alternarTema()" title="Alternar tema">🌙</button>
+            <div class="user-badge">
+                <span class="badge-dot"></span>
+                <span id="usuario-nome">Usuário</span>
+                <span id="usuario-badge">MONITOR</span>
+            </div>
+            <button class="btn-back" onclick="fazerLogout()">Sair</button>
         </div>
-        <button type="submit" class="btn btn-primary btn-block">Entrar no Sistema</button>
-      </form>
+    </header>
 
-      <div class="login-footer flex flex-col items-center gap-12">
-        <p style="font-size:0.85rem;color:var(--text-muted);text-align:center;">
-          Acesso restrito a voluntários cadastrados
-        </p>
-      </div>
+    <!-- TELA DE LOGIN -->
+    <div id="tela-login" class="tela ativa">
+        <div class="login-screen">
+            <div class="login-card">
+                <h2>📖 Igreja</h2>
+                <p>Sistema de Controle de Potencia</p>
+                <div class="form-group">
+                    <label for="login-nome">Nome de usuario</label>
+                    <input type="text" id="login-nome" placeholder="Digite seu nome" maxlength="50">
+                </div>
+                <button class="btn-primary" onclick="fazerLogin()">Entrar no Sistema</button>
+            </div>
+        </div>
     </div>
-  </div>
 
-  <script src="script.js"></script>
+    <!-- TELA DE SENHA (apenas JOAB) -->
+    <div id="tela-senha" class="tela">
+        <div class="password-screen">
+            <div class="login-card">
+                <h2>🔐 Senha do Superadministrador</h2>
+                <p style="color:var(--text-secondary); margin-bottom:24px; font-size:0.9rem;">
+                    Apenas o usuario JOAB possui acesso a esta area.<br>
+                    Digite a senha para continuar.
+                </p>
+                <div class="form-group">
+                    <label for="senha-joab">Senha</label>
+                    <input type="password" id="senha-joab" placeholder="••••••••" maxlength="20">
+                </div>
+                <button class="btn-primary" onclick="verificarSenha()">Liberar Acesso</button>
+                <button class="btn-primary" style="margin-top:12px; background:var(--surface-hover); color:var(--text-secondary); border:1px solid var(--border);" onclick="fazerLogout()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TELA INICIAL -->
+    <div id="tela-inicial" class="tela">
+        <div class="main-buttons">
+            <button class="btn-main btn-grupo-1-5" onclick="abrirGrupo('1-5')">
+                <span>Criança 1-5 anos</span>
+                <span class="btn-icon">▶</span>
+            </button>
+            <button class="btn-main btn-grupo-6-9" onclick="abrirGrupo('6-9')">
+                <span>Criança 6-9 anos</span>
+                <span class="btn-icon">▶</span>
+            </button>
+            <button class="btn-main btn-grupo-10-12" onclick="abrirGrupo('10-12')">
+                <span>Criança 10-12 anos</span>
+                <span class="btn-icon">▶</span>
+            </button>
+            <button class="btn-main btn-admin" id="btn-admin-inicial" onclick="abrirAdmin()">
+                <span>Administrativo</span>
+                <span class="btn-icon">▶</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- TELA DE GRUPO -->
+    <div id="tela-grupo" class="tela">
+        <div class="screen-header">
+            <h2 id="titulo-grupo">Criança</h2>
+            <button class="btn-back" onclick="voltarInicio()">← Voltar</button>
+        </div>
+        <div class="table-container">
+            <table id="tabela-criancas">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Idade</th>
+                        <th>Potencias</th>
+                        <th>Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-tabela"></tbody>
+            </table>
+        </div>
+        <div id="mensagem-vazia" class="empty-state">
+            <h3>Nenhuma criança cadastrada</h3>
+            <p>Toque em "+" para adicionar a primeira criança deste grupo.</p>
+        </div>
+        <button class="btn-add-crianca" onclick="abrirPopupCrianca()">+</button>
+    </div>
+
+    <!-- TELA ADMIN -->
+    <div id="tela-admin" class="tela">
+        <div class="screen-header">
+            <h2>📊 Administrativo</h2>
+            <button class="btn-back" onclick="voltarInicio()">← Voltar</button>
+        </div>
+        <div class="admin-grid">
+            <div class="card-admin">
+                <h3>📈 Resumo Geral</h3>
+                <div class="stat-row"><span>Total Crianças:</span><span class="stat-valor" id="stat-total">0</span></div>
+                <div class="stat-row"><span>Total Potencias:</span><span class="stat-valor" id="stat-potencias">0</span></div>
+                <div class="stat-row"><span>Grupo 1-5:</span><span class="stat-valor" id="stat-g1">0</span></div>
+                <div class="stat-row"><span>Grupo 6-9:</span><span class="stat-valor" id="stat-g2">0</span></div>
+                <div class="stat-row"><span>Grupo 10-12:</span><span class="stat-valor" id="stat-g3">0</span></div>
+            </div>
+
+            <div class="card-admin">
+                <h3>⚡ Ações Rápidas</h3>
+                <button class="btn-admin-action btn-exportar" onclick="exportarDados()">📥 Exportar Dados</button>
+                <button class="btn-admin-action btn-limpar" id="btn-limpar-admin" onclick="resetarTodosDados()">🗑️ Limpar Todos os Dados</button>
+                <button class="btn-admin-action btn-config" onclick="gerarRelatorio()">📄 Gerar Relatório</button>
+            </div>
+
+            <div class="card-admin">
+                <h3>👥 Gerenciar Usuarios</h3>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label>Nome do novo usuario</label>
+                    <input type="text" id="input-novo-usuario" placeholder="Digite o nome">
+                </div>
+                <div style="margin-bottom:12px;">
+                    <label style="font-size:0.8rem; color:var(--text-muted); display:block; margin-bottom:6px;">Perfil</label>
+                    <select id="select-perfil-novo" style="width:100%; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text-primary); font-size:0.9rem;">
+                        <option value="monitor">Monitor</option>
+                        <option value="administrador">Administrador</option>
+                    </select>
+                </div>
+                <button class="btn-admin-action btn-config" onclick="adicionarUsuario()">➕ Adicionar Usuario</button>
+                <div id="lista-usuarios" style="margin-top:16px;"></div>
+            </div>
+
+            <div class="card-admin" id="card-config-potencia" style="display:none;">
+                <h3>⚙️ Configurar Itens de Potencia</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:16px;">Apenas Superadministrador pode gerenciar os itens</p>
+                <div class="config-header">
+                    <button class="btn-config-add" onclick="abrirConfigItens('adicionar')">➕ Adicionar Potencia</button>
+                    <button class="btn-config-remove" onclick="abrirConfigItens('retirar')">➖ Retirar Potencia</button>
+                </div>
+                <div id="lista-itens-config" style="margin-top:12px;"></div>
+            </div>
+        </div>
+
+        <!-- Relatório por grupo -->
+        <div id="relatorio-grupos" style="padding:0 20px 20px;">
+            <h3 style="color:var(--text-primary); margin-bottom:16px; font-size:1.2rem; font-weight:700; display:flex; align-items:center; gap:8px;">📊 Relatório por Grupo</h3>
+
+            <div class="grupo-relatorio" id="relatorio-1-5">
+                <h4>👶 Grupo 1-5 anos</h4>
+                <table class="tabela-relatorio">
+                    <thead>
+                        <tr><th>Nome</th><th>Idade</th><th>Total de Potencias</th></tr>
+                    </thead>
+                    <tbody id="tbody-1-5"></tbody>
+                </table>
+                <div id="vazio-1-5" class="empty-state" style="padding:20px;">
+                    <p style="color:var(--text-muted);">Nenhuma criança cadastrada neste grupo.</p>
+                </div>
+            </div>
+
+            <div class="grupo-relatorio" id="relatorio-6-9">
+                <h4>🧒 Grupo 6-9 anos</h4>
+                <table class="tabela-relatorio">
+                    <thead>
+                        <tr><th>Nome</th><th>Idade</th><th>Total de Potencias</th></tr>
+                    </thead>
+                    <tbody id="tbody-6-9"></tbody>
+                </table>
+                <div id="vazio-6-9" class="empty-state" style="padding:20px;">
+                    <p style="color:var(--text-muted);">Nenhuma criança cadastrada neste grupo.</p>
+                </div>
+            </div>
+
+            <div class="grupo-relatorio" id="relatorio-10-12">
+                <h4>🧑 Grupo 10-12 anos</h4>
+                <table class="tabela-relatorio">
+                    <thead>
+                        <tr><th>Nome</th><th>Idade</th><th>Total de Potencias</th></tr>
+                    </thead>
+                    <tbody id="tbody-10-12"></tbody>
+                </table>
+                <div id="vazio-10-12" class="empty-state" style="padding:20px;">
+                    <p style="color:var(--text-muted);">Nenhuma criança cadastrada neste grupo.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP ADICIONAR CRIANÇA -->
+    <div id="overlay-crianca" class="overlay">
+        <div class="popup">
+            <span class="fechar" onclick="fecharPopupCrianca()">×</span>
+            <h3>Nova Criança</h3>
+            <div class="popup-subtitle">Preencha os dados da criança</div>
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" id="input-nome" placeholder="Digite o nome da criança">
+            </div>
+            <div class="form-group">
+                <label>Idade</label>
+                <div id="botoes-idade" style="display:grid; grid-template-columns: repeat(5, 1fr); gap:8px; margin-top:8px;"></div>
+                <input type="hidden" id="input-idade" value="">
+            </div>
+            <div class="form-group" id="grupo-edit-container" style="display:none;">
+                <label>Grupo</label>
+                <select id="input-grupo-edicao" style="width:100%; padding:12px; background:var(--surface); border:1px solid var(--border); border-radius:10px; color:var(--text-primary);">
+                    <option value="1-5">Criança 1-5 anos</option>
+                    <option value="6-9">Criança 6-9 anos</option>
+                    <option value="10-12">Criança 10-12 anos</option>
+                </select>
+            </div>
+            <div class="botoes-popup">
+                <button class="btn-cancelar-popup" onclick="fecharPopupCrianca()">Cancelar</button>
+                <button class="btn-salvar-popup" onclick="salvarCrianca()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP PONTOS -->
+    <div id="overlay-pontos" class="overlay">
+        <div class="popup" style="max-width:420px;">
+            <span class="fechar" onclick="fecharPopupPontos()">×</span>
+            <h3 id="titulo-popup-pontos">Adicionar Potencias</h3>
+            <div class="popup-subtitle" id="subtitulo-popup-pontos">Selecione os itens para adicionar</div>
+            <input type="hidden" id="id-crianca-pontos">
+            <input type="hidden" id="tipo-operacao-pontos" value="adicionar">
+            
+            <div class="periodo-seletor">
+                <div class="periodo-opcao ativo" onclick="selecionarPeriodo(this, 'manha')" id="periodo-manha">☀️ Manhã</div>
+                <div class="periodo-opcao" onclick="selecionarPeriodo(this, 'noite')" id="periodo-noite">🌙 Noite</div>
+            </div>
+
+            <div id="lista-itens-pontuacao"></div>
+
+            <div class="total-operacao-box">
+                <div class="total-operacao-row">
+                    <span>Total a <span id="texto-operacao">adicionar</span>:</span>
+                    <span id="total-operacao">0</span> Potencias
+                </div>
+            </div>
+
+            <div class="botoes-popup">
+                <button class="btn-cancelar-popup" onclick="fecharPopupPontos()">Sair</button>
+                <button class="btn-salvar-popup" id="btn-salvar-pontos" onclick="salvarPontos()">Salvar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- POPUP CONFIGURAR ITENS -->
+    <div id="overlay-config-itens" class="overlay">
+        <div class="popup" style="max-width:500px;">
+            <span class="fechar" onclick="fecharConfigItens()">×</span>
+            <h3 id="titulo-config-itens">Configurar Itens - Adicionar</h3>
+            <div class="popup-subtitle">Personalize os itens e valores para esta operacao</div>
+            <input type="hidden" id="tipo-config-itens" value="adicionar">
+            
+            <div class="config-header">
+                <button class="btn-config-add" onclick="tipoConfigAtual='adicionar'; renderizarItensConfig('adicionar');">➕ Itens de Adicionar</button>
+                <button class="btn-config-remove" onclick="tipoConfigAtual='retirar'; renderizarItensConfig('retirar');">➖ Itens de Retirar</button>
+            </div>
+            <div id="lista-itens-config-popup" style="margin-bottom:24px;"></div>
+
+            <div class="novo-item-group">
+                <input type="text" id="input-novo-item-nome" placeholder="Nome do novo item">
+                <input type="number" id="input-novo-item-valor" placeholder="Valor" min="0">
+            </div>
+            <button class="btn-primary" onclick="adicionarNovoItem()">+ Adicionar Item Novo</button>
+
+            <div class="botoes-popup">
+                <button class="btn-cancelar-popup" onclick="fecharConfigItens()">Sair</button>
+                <button class="btn-salvar-popup" onclick="salvarConfigItens()">💾 Salvar Configuração</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+<script>
+    // ========== CONFIGURAÇÕES E PERFIS ==========
+    const USUARIO_SUPER = 'JOAB';
+    const SENHA_SUPER = '10205060';
+
+    let usuarioAtual = null;
+    let grupoAtual = null;
+    let criancaEditandoId = null;
+    let tipoOperacao = 'adicionar';
+    let periodoSelecionado = 'manha';
+    let idadeSelecionada = null;
+    let itensSelecionados = {};
+    let tipoConfigAtual = 'adicionar';
+
+    const PERFIS = { MONITOR: 'monitor', ADMINISTRADOR: 'administrador', SUPER: 'superadministrador' };
+
+    let ITENS_ADICIONAR = [
+        { id: 'presenca', nome: 'Presença', valor: 2 },
+        { id: 'biblia', nome: 'Bíblia', valor: 2 },
+        { id: 'versiculos', nome: 'Versículos', valor: 2 },
+        { id: 'atividades', nome: 'Atividades', valor: 8 },
+        { id: 'convidados', nome: 'Convidados', valor: 10 }
+    ];
+
+    let ITENS_RETIRAR = [
+        { id: 'presenca', nome: 'Presença', valor: 2 },
+        { id: 'biblia', nome: 'Bíblia', valor: 2 },
+        { id: 'versiculos', nome: 'Versículos', valor: 2 },
+        { id: 'atividades', nome: 'Atividades', valor: 8 },
+        { id: 'convidados', nome: 'Convidados', valor: 10 }
+    ];
+
+    const grupos = { '1-5': [], '6-9': [], '10-12': [] };
+    let usuarios = [];
+
+    // ========== INICIALIZAÇÃO ==========
+    function init() {
+        const salvos = localStorage.getItem('igreja-potencia-usuarios');
+        if (salvos) { try { usuarios = JSON.parse(salvos); } catch(e) {} }
+        if (!usuarios.length) { usuarios = [{ nome: 'JOAB', perfil: PERFIS.SUPER }]; salvarUsuarios(); }
+
+        carregarConfigPotencia();
+
+        const salvo = sessionStorage.getItem('usuario_igreja');
+        if (salvo) { try { usuarioAtual = JSON.parse(salvo); } catch(e) {} }
+
+        if (usuarioAtual) {
+            if (usuarioAtual.perfil === PERFIS.SUPER && sessionStorage.getItem('senha-joab-verificada') !== 'true') {
+                mostrarTela('tela-senha');
+                document.getElementById('senha-joab').value = '';
+                document.getElementById('senha-joab').focus();
+            } else {
+                iniciarApp();
+            }
+        } else {
+            mostrarTela('tela-login');
+        }
+    }
+
+    function iniciarApp() {
+        document.getElementById('tela-login').style.display = 'none';
+        document.getElementById('tela-senha').style.display = 'none';
+        document.getElementById('header-app').style.display = 'flex';
+        document.getElementById('usuario-nome').textContent = usuarioAtual.nome;
+        const badge = document.getElementById('usuario-badge');
+        badge.textContent = usuarioAtual.perfil.toUpperCase();
+        badge.className = `usuario-perfil perfil-${usuarioAtual.perfil === PERFIS.SUPER ? 'super' : usuarioAtual.perfil === PERFIS.ADMINISTRADOR ? 'admin' : 'monitor'}`;
+
+        const btnAdmin = document.getElementById('btn-admin-inicial');
+        if (!podeAcessarAdmin()) {
+            btnAdmin.classList.add('nao-autorizado');
+            btnAdmin.onclick = () => mostrarToast('Acesso restrito ao administrador/superadministrador', 'aviso');
+        } else {
+            btnAdmin.classList.remove('nao-autorizado');
+            btnAdmin.onclick = () => abrirAdmin();
+        }
+
+        carregarDados();
+        renderTabelaGrupo();
+        renderAdmin();
+        renderizarUsuarios();
+        mostrarTela('tela-inicial');
+    }
+
+    function mostrarTela(id) {
+        // Esconde todas as telas
+        document.querySelectorAll('.tela').forEach(t => {
+            t.classList.remove('ativa');
+            t.style.display = 'none';
+        });
+        // Mostra a tela selecionada
+        const el = document.getElementById(id);
+        el.classList.add('ativa');
+        el.style.display = 'flex';
+        el.style.flexDirection = 'column';
+    }
+
+    // ========== LOGIN ==========
+    function fazerLogin() {
+        const nome = document.getElementById('login-nome').value.trim();
+        if (!nome) { mostrarToast('Digite seu nome', 'erro'); return; }
+        const user = usuarios.find(u => u.nome.toUpperCase() === nome.toUpperCase());
+        if (!user) { mostrarToast('Usuario não cadastrado. Procure o administrador.', 'erro'); return; }
+        usuarioAtual = { nome: user.nome, perfil: user.perfil };
+        if (nome.toUpperCase() === USUARIO_SUPER) {
+            usuarioAtual.perfil = PERFIS.SUPER;
+            sessionStorage.setItem('usuario_igreja', JSON.stringify(usuarioAtual));
+            mostrarTela('tela-senha');
+            document.getElementById('senha-joab').value = '';
+            document.getElementById('senha-joab').focus();
+            return;
+        }
+        sessionStorage.setItem('usuario_igreja', JSON.stringify(usuarioAtual));
+        iniciarApp();
+    }
+
+    function verificarSenha() {
+        const senha = document.getElementById('senha-joab').value.trim();
+        if (senha === SENHA_SUPER) {
+            sessionStorage.setItem('senha-joab-verificada', 'true');
+            iniciarApp();
+        } else {
+            mostrarToast('Senha incorreta', 'erro');
+            document.getElementById('senha-joab').value = '';
+            document.getElementById('senha-joab').focus();
+        }
+    }
+
+    function fazerLogout() {
+        usuarioAtual = null;
+        sessionStorage.removeItem('usuario_igreja');
+        sessionStorage.removeItem('senha-joab-verificada');
+        location.reload();
+    }
+
+    // ========== PERMISSÕES ==========
+    function podeAcessarAdmin() { return usuarioAtual.perfil === PERFIS.ADMINISTRADOR || usuarioAtual.perfil === PERFIS.SUPER; }
+    function podeExcluirCrianca() { return usuarioAtual.perfil === PERFIS.SUPER; }
+    function podeEditarCrianca() { return usuarioAtual.perfil === PERFIS.SUPER; }
+    function podeAdicionarUsuario() { return usuarioAtual.perfil === PERFIS.ADMINISTRADOR || usuarioAtual.perfil === PERFIS.SUPER; }
+    function podeLimparDados() { return usuarioAtual.perfil === PERFIS.SUPER; }
+    function podeExportarDados() { return usuarioAtual.perfil === PERFIS.ADMINISTRADOR || usuarioAtual.perfil === PERFIS.SUPER; }
+    function isSuper() { return usuarioAtual.perfil === PERFIS.SUPER; }
+
+    // ========== DADOS ==========
+    function carregarConfigPotencia() {
+        const salvosAdd = localStorage.getItem('igreja-potencia-itens-add');
+        const salvosRet = localStorage.getItem('igreja-potencia-itens-ret');
+        if (salvosAdd) { try { ITENS_ADICIONAR = JSON.parse(salvosAdd); } catch(e) {} }
+        if (salvosRet) { try { ITENS_RETIRAR = JSON.parse(salvosRet); } catch(e) {} }
+    }
+
+    function getItens(tipo) { return tipo === 'adicionar' ? ITENS_ADICIONAR : ITENS_RETIRAR; }
+
+    function carregarDados() {
+        const salvos = localStorage.getItem('igreja-potencia-grupos');
+        if (salvos) {
+            try {
+                const p = JSON.parse(salvos);
+                if (p['1-5']) grupos['1-5'] = p['1-5'];
+                if (p['6-9']) grupos['6-9'] = p['6-9'];
+                if (p['10-12']) grupos['10-12'] = p['10-12'];
+            } catch(e) {}
+        }
+    }
+
+    function salvarDados() { localStorage.setItem('igreja-potencia-grupos', JSON.stringify(grupos)); }
+    function salvarUsuarios() { localStorage.setItem('igreja-potencia-usuarios', JSON.stringify(usuarios)); }
+
+    // ========== NAVEGAÇÃO ==========
+    function abrirGrupo(grupo) {
+        grupoAtual = grupo;
+        mostrarTela('tela-grupo');
+        document.getElementById('titulo-grupo').textContent = `Criança ${grupo} anos`;
+        renderTabelaGrupo();
+    }
+
+    function abrirAdmin() {
+        if(!podeAcessarAdmin()){ mostrarToast('Acesso restrito ao administrador/superadministrador', 'aviso'); return; }
+        mostrarTela('tela-admin');
+        renderAdmin();
+        const cardCfg = document.getElementById('card-config-potencia');
+        if(cardCfg) cardCfg.style.display = isSuper() ? 'block' : 'none';
+        if(isSuper()) { tipoConfigAtual = 'adicionar'; renderizarItensConfig('adicionar'); }
+    }
+
+    function voltarInicio() { mostrarTela('tela-inicial'); grupoAtual = null; }
+
+    // ========== USUÁRIOS ==========
+    function renderizarUsuarios() {
+        const c = document.getElementById('lista-usuarios'); if(!c) return;
+        c.innerHTML = usuarios.map(u => {
+            let cls = 'perfil-monitor';
+            if(u.perfil === PERFIS.SUPER) cls = 'perfil-super';
+            else if(u.perfil === PERFIS.ADMINISTRADOR) cls = 'perfil-admin';
+            return `<div class="usuario-item"><span class="usuario-nome">${u.nome}</span><span class="usuario-perfil ${cls}">${u.perfil.toUpperCase()}</span></div>`;
+        }).join('');
+    }
+
+    function adicionarUsuario() {
+        if(!podeAdicionarUsuario()){ mostrarToast('Apenas administrador ou superadministrador pode adicionar usuarios', 'aviso'); return; }
+        const input = document.getElementById('input-novo-usuario'); const nome = input.value.trim(); const perfil = document.getElementById('select-perfil-novo').value;
+        if(!nome){ mostrarToast('Digite um nome', 'erro'); return; }
+        if(usuarios.some(u=>u.nome.toUpperCase()===nome.toUpperCase())){ mostrarToast('Usuario ja existe', 'erro'); return; }
+        usuarios.push({nome, perfil}); salvarUsuarios(); renderizarUsuarios(); input.value=''; mostrarToast('Usuario adicionado com sucesso!');
+    }
+
+    // ========== CRIANÇAS ==========
+    function abrirPopupCrianca(modoEdicao=false) {
+        document.getElementById('input-nome').value='';
+        document.getElementById('input-idade').value='';
+        document.getElementById('input-grupo-edicao').value = grupoAtual || '1-5';
+        idadeSelecionada=null; criancaEditandoId=null;
+        preencherIdades();
+        const container = document.getElementById('grupo-edit-container');
+        if(modoEdicao && isSuper()){ container.style.display = 'block'; } else { container.style.display = 'none'; }
+        document.getElementById('overlay-crianca').classList.add('ativo');
+    }
+    function fecharPopupCrianca(){ document.getElementById('overlay-crianca').classList.remove('ativo'); }
+    function preencherIdades() {
+        const cont = document.getElementById('botoes-idade'); cont.innerHTML='';
+        let ini, fim;
+        if(grupoAtual==='1-5'){ini=1;fim=5;} else if(grupoAtual==='6-9'){ini=6;fim=9;} else if(grupoAtual==='10-12'){ini=10;fim=12;} else {ini=1;fim=12;}
+        for(let i=ini;i<=fim;i++){
+            const b=document.createElement('button'); b.type='button'; b.textContent=i; b.className='btn-sim-nao nao';
+            b.onclick=()=>selecionarIdade(i,b); cont.appendChild(b);
+        }
+    }
+    function selecionarIdade(idade,btn){
+        idadeSelecionada=idade; document.getElementById('input-idade').value=idade;
+        document.querySelectorAll('#botoes-idade button').forEach(b=>{
+            b.classList.remove('sim'); b.classList.add('nao');
+            b.style.background='var(--surface-hover)'; b.style.borderColor='var(--border)'; b.style.color='var(--text-muted)';
+        });
+        btn.classList.remove('nao'); btn.classList.add('sim'); btn.style.background='var(--success)'; btn.style.borderColor='var(--success)'; btn.style.color='#fff';
+    }
+    function salvarCrianca() {
+        const nome=document.getElementById('input-nome').value.trim(); const idade=idadeSelecionada;
+        if(!nome || !idade){ mostrarToast('Preencha nome e selecione a idade','erro'); return; }
+        if(criancaEditandoId && isSuper()){
+            const novoGrupo = document.getElementById('input-grupo-edicao').value;
+            grupos[grupoAtual] = grupos[grupoAtual].filter(c => c.id !== criancaEditandoId);
+            if(novoGrupo !== grupoAtual){ grupoAtual = novoGrupo; document.getElementById('titulo-grupo').textContent = `Criança ${grupoAtual} anos`; }
+            grupos[grupoAtual].push({id:criancaEditandoId,nome,idade,potencia:0,historico:[]});
+        } else {
+            grupos[grupoAtual].push({id:Date.now(),nome,idade,potencia:0,historico:[]});
+        }
+        salvarDados(); renderTabelaGrupo(); renderAdmin(); fecharPopupCrianca(); mostrarToast('Criança salva com sucesso!');
+    }
+    function excluirCriança(id){
+        if(!podeExcluirCrianca()){ mostrarToast('Apenas o superadministrador pode excluir crianças','aviso'); return; }
+        if(!confirm('Deseja realmente excluir esta criança?')) return;
+        grupos[grupoAtual]=grupos[grupoAtual].filter(c=>c.id!==id); salvarDados(); renderTabelaGrupo(); renderAdmin(); mostrarToast('Criança excluída');
+    }
+    function renderTabelaGrupo() {
+        const tbody=document.getElementById('corpo-tabela'); const msg=document.getElementById('mensagem-vazia'); const criancas=grupos[grupoAtual]||[];
+        tbody.innerHTML='';
+        if(criancas.length===0){ msg.style.display='block'; return; }
+        msg.style.display='none';
+        criancas.forEach(c=>{
+            const tr=document.createElement('tr');
+            tr.innerHTML=`
+                <td><strong>${c.nome}</strong></td>
+                <td>${c.idade}</td>
+                <td class="total-potencias">${c.potencia}</td>
+                <td class="acoes">
+                    <button class="btn-acao btn-adicionar-pts" onclick="abrirPopupPontos(${c.id},'adicionar')">Adicionar</button>
+                    <button class="btn-acao btn-retirar-pts" onclick="abrirPopupPontos(${c.id},'retirar')">Retirar</button>
+                    ${podeEditarCrianca()?`<button class="btn-acao btn-secundario" onclick="editarCriança(${c.id})">Editar</button><button class="btn-acao btn-perigo" onclick="excluirCriança(${c.id})">Excluir</button>`:''}
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+    function editarCriança(id){
+        if(!podeEditarCrianca()) return;
+        const c=grupos[grupoAtual].find(x=>x.id===id); if(!c) return;
+        document.getElementById('input-nome').value=c.nome; idadeSelecionada=c.idade; document.getElementById('input-idade').value=c.idade;
+        document.getElementById('input-grupo-edicao').value = grupoAtual || '1-5';
+        criancaEditandoId=id; preencherIdades();
+        const container = document.getElementById('grupo-edit-container');
+        if(isSuper()){ container.style.display = 'block'; } else { container.style.display = 'none'; }
+        setTimeout(()=>{
+            document.querySelectorAll('#botoes-idade button').forEach(b=>{
+                if(parseInt(b.textContent)===idadeSelecionada){
+                    b.classList.remove('nao'); b.classList.add('sim'); b.style.background='var(--success)'; b.style.borderColor='var(--success)'; b.style.color='#fff';
+                }
+            });
+        },100);
+        document.getElementById('overlay-crianca').classList.add('ativo');
+    }
+
+    // ========== PONTOS ==========
+    function abrirPopupPontos(id, tipo) {
+        criancaEditandoId = id;
+        tipoOperacao = tipo;
+        periodoSelecionado = 'manha';
+        let crianca = null;
+        if (grupoAtual && grupos[grupoAtual]) {
+            crianca = grupos[grupoAtual].find(c => c.id === id);
+        }
+        document.getElementById('id-crianca-pontos').value = id;
+        document.getElementById('tipo-operacao-pontos').value = tipo;
+        document.getElementById('titulo-popup-pontos').textContent = tipo === 'adicionar' ? 'Adicionar Potencias' : 'Retirar Potencias';
+        document.getElementById('subtitulo-popup-pontos').textContent = tipo === 'adicionar' ? 'Selecione os itens para adicionar' : 'Selecione os itens para retirar';
+        document.getElementById('texto-operacao').textContent = tipo === 'adicionar' ? 'adicionar' : 'retirar';
+        document.querySelectorAll('.periodo-opcao').forEach(el=>el.classList.remove('ativo'));
+        document.getElementById('periodo-manha').classList.add('ativo');
+        renderItensPontuacao(crianca ? crianca.potencia : 0);
+        document.getElementById('overlay-pontos').classList.add('ativo');
+    }
+    function fecharPopupPontos(){
+        document.getElementById('overlay-pontos').classList.remove('ativo');
+        renderTabelaGrupo(); renderAdmin();
+    }
+    window.selecionarPeriodo=function(el,periodo){
+        periodoSelecionado=periodo;
+        document.querySelectorAll('.periodo-opcao').forEach(e=>e.classList.remove('ativo'));
+        el.classList.add('ativo'); renderItensPontuacao();
+    };
+    function renderItensPontuacao(potenciaAtual=0){
+        const cont=document.getElementById('lista-itens-pontuacao'); cont.innerHTML='';
+        itensSelecionados={};
+        const itens = getItens(tipoOperacao);
+        itens.forEach(item=>{
+            const div=document.createElement('div'); div.className='item-pontuacao';
+            itensSelecionados[item.id]=false;
+            div.innerHTML=`
+                <div class="item-info">
+                    <span class="item-nome">${item.nome}</span>
+                    <span class="item-valor">${item.valor} Potencia${item.valor>1?'s':''}</span>
+                </div>
+                <div class="item-controle">
+                    <button class="btn-sim-nao nao" id="btn-${item.id}" onclick="alternarItem('${item.id}')">Não</button>
+                    <span class="item-total" id="total-${item.id}">0</span>
+                </div>`;
+            cont.appendChild(div);
+        });
+        if(tipoOperacao==='retirar' && potenciaAtual>0){
+            document.getElementById('total-operacao').textContent=potenciaAtual;
+            document.getElementById('texto-operacao').textContent='disponível para retirar';
+            document.getElementById('btn-salvar-pontos').textContent='Retirar';
+            document.getElementById('btn-salvar-pontos').disabled=false;
+        } else {
+            document.getElementById('total-operacao').textContent='0';
+            document.getElementById('texto-operacao').textContent='adicionar';
+            document.getElementById('btn-salvar-pontos').textContent='Salvar';
+            document.getElementById('btn-salvar-pontos').disabled=true;
+        }
+    }
+    function alternarItem(itemId){
+        itensSelecionados[itemId]=!itensSelecionados[itemId];
+        const btn=document.getElementById(`btn-${itemId}`);
+        const itens = getItens(tipoOperacao);
+        const item=itens.find(i=>i.id===itemId);
+        const ts=document.getElementById(`total-${itemId}`);
+        if(itensSelecionados[itemId]){
+            btn.classList.remove('nao'); btn.classList.add('sim'); btn.style.background='var(--success)'; btn.style.borderColor='var(--success)'; btn.style.color='#fff'; ts.textContent=item.valor;
+        } else {
+            btn.classList.remove('sim'); btn.classList.add('nao'); btn.style.background='var(--surface-hover)'; btn.style.borderColor='var(--border)'; btn.style.color='var(--text-muted)'; ts.textContent='0';
+        }
+        calcularTotal();
+    }
+    function calcularTotal(){
+        let total=0; let algum=false;
+        const itens = getItens(tipoOperacao);
+        itens.forEach(item=>{ if(itensSelecionados[item.id]){ total+=item.valor; algum=true; } });
+        const bs=document.getElementById('btn-salvar-pontos');
+        document.getElementById('total-operacao').textContent=total;
+        bs.disabled=!algum;
+    }
+    function salvarPontos(){
+        if(!criancaEditandoId) return;
+        const crianca=grupos[grupoAtual].find(c=>c.id===criancaEditandoId);
+        if(!crianca){ fecharPopupPontos(); return; }
+        let totalOperacao=0; const detalhes=[];
+        const itens = getItens(tipoOperacao);
+        itens.forEach(item=>{
+            if(itensSelecionados[item.id]){
+                const pontos=item.valor; totalOperacao+=pontos;
+                detalhes.push({item:item.nome,quantidade:1,pontos,periodo:periodoSelecionado,data:new Date().toISOString()});
+            }
+        });
+        if(totalOperacao===0){ mostrarToast('Selecione pelo menos um item','erro'); return; }
+        if(tipoOperacao==='adicionar'){ crianca.potencia+=totalOperacao; }
+        else { crianca.potencia=Math.max(0,crianca.potencia-totalOperacao); }
+        crianca.historico.push({tipo:tipoOperacao,total:totalOperacao,periodo:periodoSelecionado,data:new Date().toLocaleString('pt-BR'),detalhes});
+        salvarDados(); renderTabelaGrupo(); fecharPopupPontos();
+        mostrarToast(`Pontos ${tipoOperacao==='adicionar'?'adicionados':'retirados'} com sucesso!`);
+    }
+
+    // ========== ADMIN ==========
+    function renderAdmin(){
+        if(!podeAcessarAdmin()) return;
+        const all=Object.values(grupos).flat();
+        document.getElementById('stat-total').textContent=all.length;
+        document.getElementById('stat-potencias').textContent=all.reduce((s,c)=>s+c.potencia,0);
+        document.getElementById('stat-g1').textContent=grupos['1-5'].length;
+        document.getElementById('stat-g2').textContent=grupos['6-9'].length;
+        document.getElementById('stat-g3').textContent=grupos['10-12'].length;
+        ['1-5','6-9','10-12'].forEach(grupo=>{
+            const tbody=document.getElementById(`tbody-${grupo}`);
+            const vazio=document.getElementById(`vazio-${grupo}`);
+            const secao=document.getElementById(`relatorio-${grupo}`);
+            const criancas=grupos[grupo]||[];
+            tbody.innerHTML='';
+            if(criancas.length===0){ secao.style.display='none'; vazio.style.display='block'; return; }
+            secao.style.display='block'; vazio.style.display='none';
+            criancas.forEach(c=>{
+                const tr=document.createElement('tr');
+                tr.innerHTML=`
+                    <td><strong>${c.nome}</strong></td>
+                    <td>${c.idade}</td>
+                    <td class="total-potencias">${c.potencia}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        });
+        document.getElementById('btn-limpar-admin').style.display=podeLimparDados()?'block':'none';
+        document.querySelector('.btn-exportar').style.display=podeExportarDados()?'block':'none';
+    }
+    function resetarTodosDados(){
+        if(!podeLimparDados()){ mostrarToast('Apenas o superadministrador pode limpar os dados','aviso'); return; }
+        if(!confirm('ATENÇÃO: Isso apagará TODOS os dados. Continuar?')) return;
+        grupos['1-5']=[]; grupos['6-9']=[]; grupos['10-12']=[]; salvarDados();
+        renderTabelaGrupo(); renderAdmin(); mostrarToast('Todos os dados foram limpos','erro');
+    }
+    function exportarDados(){
+        if(!podeExportarDados()){ mostrarToast('Apenas administrador ou superadministrador pode exportar dados','aviso'); return; }
+        const dados=JSON.stringify(grupos,null,2); const blob=new Blob([dados],{type:'application/json'});
+        const url=URL.createObjectURL(blob); const a=document.createElement('a');
+        a.href=url; a.download='igreja-potencia-dados.json'; a.click();
+        mostrarToast('Dados exportados!');
+    }
+    function gerarRelatorio(){
+        if(!podeExportarDados()){ mostrarToast('Apenas administrador ou superadministrador pode gerar relatório','aviso'); return; }
+        const nomesGrupos = {'1-5':'1-5 anos','6-9':'6-9 anos','10-12':'10-12 anos'};
+        let conteudo = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatorio de Potencias - Igreja</title><style>body{font-family:sans-serif;color:#000;padding:20px;}h1{text-align:center;color:#6366f1;margin-bottom:30px;}h2{color:#334155;border-bottom:2px solid #fbbf24;padding-bottom:5px;page-break-before:always;}h2:first-child{page-break-before:avoid;}table{width:100%;border-collapse:collapse;margin-bottom:30px;}th,td{border:1px solid #94a3b8;padding:10px;text-align:left;}th{background:#f1f5f9;color:#0f172a;}.total{font-weight:bold;color:#fbbf24;}@media print{body{padding:0;}}</style></head><body><h1>📊 Relatório de Potencias - Igreja</h1><p><strong>Data:</strong> ${new Date().toLocaleDateString('pt-BR')}</p>`;
+        ['1-5','6-9','10-12'].forEach((grupo, idx)=>{
+            const criancas = grupos[grupo] || [];
+            conteudo += `<div style="page-break-after:always;"><h2>👥 Grupo ${nomesGrupos[grupo]}</h2><table><thead><tr><th>Nome</th><th>Idade</th><th>Total de Potencias</th></tr></thead><tbody>`;
+            if(criancas.length===0){ conteudo += `<tr><td colspan="3" style="text-align:center;color:#64748b;">Nenhuma criança cadastrada.</td></tr>`; }
+            else { criancas.forEach(c=>{ conteudo += `<tr><td>${c.nome}</td><td>${c.idade}</td><td class="total">${c.potencia}</td></tr>`; }); }
+            conteudo += `</tbody></table><p style="margin-top:15px;font-size:0.9rem;color:#64748b;">Total de crianças: ${criancas.length} | Total de potencias: ${criancas.reduce((s,c)=>s+c.potencia,0)}</p></div>`;
+        });
+        conteudo += `</body></html>`;
+        const novaJanela = window.open('', '_blank');
+        novaJanela.document.write(conteudo);
+        novaJanela.document.close();
+        novaJanela.print();
+    }
+
+    // ========== CONFIG ITENS ==========
+    function salvarConfigItens() {
+        if (!isSuper()) { mostrarToast('Apenas o superadministrador pode alterar itens', 'aviso'); return; }
+        const tipo = document.getElementById('tipo-config-itens').value;
+        const itens = tipo === 'adicionar' ? ITENS_ADICIONAR : ITENS_RETIRAR;
+        const chave = tipo === 'adicionar' ? 'igreja-potencia-itens-add' : 'igreja-potencia-itens-ret';
+        localStorage.setItem(chave, JSON.stringify(itens));
+        mostrarToast('Itens salvos com sucesso!');
+    }
+    function abrirConfigItens(tipo) {
+        if (!isSuper()) { mostrarToast('Apenas o superadministrador pode configurar itens', 'aviso'); return; }
+        document.getElementById('tipo-config-itens').value = tipo;
+        document.getElementById('titulo-config-itens').textContent = tipo === 'adicionar' ? 'Configurar Itens - Adicionar Potencia' : 'Configurar Itens - Retirar Potencia';
+        document.getElementById('input-novo-item-nome').value = '';
+        document.getElementById('input-novo-item-valor').value = '';
+        tipoConfigAtual = tipo;
+        renderizarItensConfig(tipo);
+        document.getElementById('overlay-config-itens').classList.add('ativo');
+    }
+    function fecharConfigItens() { document.getElementById('overlay-config-itens').classList.remove('ativo'); }
+    function renderizarItensConfig(tipo) {
+        const itens = getItens(tipo);
+        const container = document.getElementById('lista-itens-config-popup');
+        const containerAdmin = document.getElementById('lista-itens-config');
+        container.innerHTML = '';
+        containerAdmin.innerHTML = '';
+        itens.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.style.display = 'flex'; div.style.justifyContent = 'space-between'; div.style.alignItems = 'center';
+            div.style.padding = '12px'; div.style.background = 'var(--surface)'; div.style.borderRadius = '12px';
+            div.style.marginBottom = '10px'; div.style.border = '1px solid var(--border)';
+            div.innerHTML = `<div class="item-config-nome">${item.nome}</div><div class="item-config-valor">${item.valor} potencias</div><div class="item-config-acoes"><button class="btn-config-editar" onclick="editarItem(${index}, '${tipo}')">Editar</button><button class="btn-config-excluir" onclick="removerItem(${index}, '${tipo}')">Excluir</button></div>`;
+            container.appendChild(div);
+            const divAdmin = document.createElement('div');
+            divAdmin.style.display = 'flex'; divAdmin.style.justifyContent = 'space-between'; divAdmin.style.alignItems = 'center';
+            divAdmin.style.padding = '8px'; divAdmin.style.background = 'var(--surface-hover)'; divAdmin.style.borderRadius = '6px';
+            divAdmin.style.marginBottom = '5px'; divAdmin.style.border = '1px solid var(--border)';
+            divAdmin.innerHTML = `<div><strong style="color:#fff;">${item.nome}</strong><span style="color:#94a3b8;font-size:0.85rem;margin-left:8px;">(${item.valor} potencias)</span></div><div style="display:flex;gap:5px;"><button class="btn-config-editar" onclick="editarItem(${index}, '${tipo}')">Editar</button><button class="btn-config-excluir" onclick="removerItem(${index}, '${tipo}')">Excluir</button></div>`;
+            containerAdmin.appendChild(divAdmin);
+        });
+    }
+    function editarItem(index, tipo) {
+        const itens = getItens(tipo); const item = itens[index];
+        const novoNome = prompt('Editar nome do item:', item.nome);
+        if (novoNome === null || novoNome.trim() === '') return;
+        const novoValor = prompt('Editar valor do item:', item.valor);
+        if (novoValor === null) return;
+        const valorNum = parseInt(novoValor);
+        if (isNaN(valorNum) || valorNum < 0) { mostrarToast('Valor inválido', 'erro'); return; }
+        itens[index] = { id: item.id, nome: novoNome.trim(), valor: valorNum };
+        renderizarItensConfig(tipo);
+    }
+    function removerItem(index, tipo) {
+        if (!confirm('Deseja realmente remover este item?')) return;
+        const itens = getItens(tipo); itens.splice(index, 1); renderizarItensConfig(tipo);
+    }
+    function adicionarNovoItem() {
+        const tipo = document.getElementById('tipo-config-itens').value;
+        const itens = getItens(tipo);
+        const nome = document.getElementById('input-novo-item-nome').value.trim();
+        const valor = parseInt(document.getElementById('input-novo-item-valor').value);
+        if (!nome) { mostrarToast('Digite o nome do item', 'erro'); return; }
+        if (isNaN(valor) || valor < 0) { mostrarToast('Valor inválido', 'erro'); return; }
+        const novoId = 'item-' + Date.now();
+        itens.push({ id: novoId, nome, valor });
+        document.getElementById('input-novo-item-nome').value = '';
+        document.getElementById('input-novo-item-valor').value = '';
+        renderizarItensConfig(tipo);
+    }
+
+    // ========== TOAST ==========
+    function mostrarToast(msg,tipo='sucesso'){
+        const t=document.getElementById('toast'); t.textContent=msg;
+        t.className='toast '+(tipo==='erro'?'erro':tipo==='aviso'?'aviso':'');
+        t.classList.add('mostrar');
+        setTimeout(()=>{t.classList.remove('mostrar');},3000);
+    }
+
+    // ========== TEMA ==========
+    function alternarTema() {
+        const atual = document.documentElement.getAttribute('data-theme');
+        const novo = atual === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', novo);
+        localStorage.setItem('tema-igreja', novo);
+    }
+
+    // Carregar tema salvo
+    const temaSalvo = localStorage.getItem('tema-igreja');
+    if (temaSalvo) document.documentElement.setAttribute('data-theme', temaSalvo);
+
+    // Fechar popups clicando fora
+    document.getElementById('overlay-crianca').addEventListener('click',(e)=>{ if(e.target.id==='overlay-crianca') fecharPopupCrianca(); });
+    document.getElementById('overlay-pontos').addEventListener('click',(e)=>{ if(e.target.id==='overlay-pontos') fecharPopupPontos(); });
+    document.getElementById('overlay-config-itens').addEventListener('click',(e)=>{ if(e.target.id==='overlay-config-itens') fecharConfigItens(); });
+
+    init();
+</script>
+
 </body>
 </html>
